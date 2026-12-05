@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据存储与容灾 · 期中客观题自测</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+/* ===== 基础 ===== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f4f6fb;
+  --card:#ffffff;
+  --ink:#12162a;
+  --sub:#5d6579;
+  --line:#e6e9f2;
+  --pri:#4c5bf5;
+  --pri2:#8b5cf6;
+  --ok:#0f9b63;
+  --okbg:#eafaf2;
+  --bad:#e6405e;
+  --badbg:#fdeef1;
+  --shadow:0 10px 30px rgba(28,36,84,.08);
+}
+body{
+  margin:0;color:var(--ink);background:var(--bg);
+  background-image:radial-gradient(900px 500px at 8% -8%, #e6ebff 0%, rgba(230,235,255,0) 62%),
+                    radial-gradient(700px 420px at 100% 0%, #f3e9ff 0%, rgba(243,233,255,0) 60%);
+  font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== 顶栏 ===== */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(230,233,242,.9);
+}
+.topbar .inner{
+  max-width:760px;margin:0 auto;padding:10px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{
+  width:34px;height:34px;flex:0 0 34px;border-radius:10px;
+  background:linear-gradient(135deg,var(--pri),var(--pri2));
+  color:#fff;font-size:16px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 14px rgba(76,91,245,.28);
+}
+.brand-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.brand-txt .t1{font-size:15px;font-weight:700;letter-spacing:.3px}
+.brand-txt .t2{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ghost-btn{
+  border:1px solid var(--line);background:#fff;color:var(--sub);
+  font-size:12.5px;padding:7px 12px;border-radius:9px;cursor:pointer;
+  font-family:inherit;white-space:nowrap;
+}
+.ghost-btn:hover{color:var(--pri);border-color:#c9d0f8}
+
+/* ===== 布局 ===== */
+.wrap{max-width:760px;margin:0 auto;padding:22px 18px 60px}
+
+/* ===== 开始页 ===== */
+.hero{
+  background:linear-gradient(160deg,#ffffff 0%,#ffffff 62%,#f7f5ff 100%);
+  border:1px solid var(--line);border-radius:20px;padding:28px 26px 24px;
+  box-shadow:var(--shadow);
+}
+.eyebrow{
+  display:inline-block;font-size:11.5px;letter-spacing:.6px;color:#5a54d6;
+  background:#eff0ff;border-radius:100px;padding:5px 11px;margin-bottom:14px;
+}
+.hero h1{
+  font-size:30px;line-height:1.28;margin:0 0 12px;letter-spacing:-.4px;
+  background:linear-gradient(120deg,#1b2140,#4c5bf5 70%,#8b5cf6);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lead{font-size:14.5px;line-height:1.85;color:var(--sub);margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{
+  font-size:12.5px;color:#3c4360;background:#f4f6fd;border:1px solid #e8ebf7;
+  border-radius:8px;padding:6px 10px;
+}
+.chip b{color:var(--pri);font-weight:700}
+.start-btn{
+  width:100%;border:0;cursor:pointer;font-family:inherit;
+  background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;
+  font-size:16px;font-weight:600;letter-spacing:.5px;
+  padding:15px 20px;border-radius:13px;
+  box-shadow:0 10px 24px rgba(76,91,245,.28);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.start-btn:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(76,91,245,.34)}
+.start-btn:active{transform:translateY(0)}
+
+/* 规则三卡 */
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:18px}
+.rule{
+  background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 15px;
+}
+.rule .n{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:7px;background:#eff0ff;color:var(--pri);
+  font-size:12px;font-weight:700;margin-bottom:8px;
+}
+.rule .rt{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px}
+.rule .rd{display:block;font-size:12px;line-height:1.7;color:var(--sub)}
+@media(max-width:560px){.rules{grid-template-columns:1fr}.hero h1{font-size:25px}}
+
+/* ===== 答题页 ===== */
+.prog{margin-bottom:14px}
+.prog-meta{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12.5px;color:var(--sub);margin-bottom:8px;
+}
+.prog-meta .left{display:flex;align-items:center;gap:8px}
+.bar{height:6px;border-radius:100px;background:#e9ecf6;overflow:hidden}
+.bar i{
+  display:block;height:100%;border-radius:100px;width:0;
+  background:linear-gradient(90deg,var(--pri),var(--pri2));
+  transition:width .35s cubic-bezier(.3,.8,.3,1);
+}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:22px 22px 20px;box-shadow:var(--shadow);
+}
+.qhead{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.qtype{
+  font-size:11.5px;font-weight:700;color:#fff;letter-spacing:.4px;
+  background:linear-gradient(135deg,#5b68f7,#8a63f5);border-radius:6px;padding:4px 8px;
+}
+.qtype.multi{background:linear-gradient(135deg,#0ea5a5,#22b573)}
+.qtype.tf{background:linear-gradient(135deg,#f0923a,#e8763b)}
+.qtype.fill{background:linear-gradient(135deg,#7a6cf0,#a56cf0)}
+.qno{font-size:12px;color:#9aa2b6}
+.qtext{font-size:16px;line-height:1.8;font-weight:500;margin:0 0 6px;letter-spacing:.2px}
+.qhint{font-size:12px;color:#98a0b3;margin:0 0 14px}
+
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{
+  display:flex;align-items:flex-start;gap:11px;text-align:left;
+  background:#fafbff;border:1.5px solid #e8ebf6;border-radius:12px;
+  padding:12px 14px;cursor:pointer;font-family:inherit;font-size:14.5px;
+  color:#232840;line-height:1.65;transition:all .16s ease;
+}
+.opt:hover:not(:disabled){border-color:#c3caf5;background:#f5f7ff;transform:translateX(2px)}
+.opt.active{
+  border-color:var(--pri);background:#f2f3ff;
+  box-shadow:0 0 0 3px rgba(76,91,245,.12);
+}
+.opt .key{
+  flex:0 0 24px;width:24px;height:24px;border-radius:7px;
+  background:#eef0fa;color:#5b6480;font-size:13px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.opt.active .key{background:var(--pri);color:#fff}
+.opt .txt{flex:1;min-width:0}
+.opt .mark{font-size:14px;font-weight:700;color:var(--ok);align-self:center}
+.opt .mark.bad{color:var(--bad)}
+.opt.correct{border-color:var(--ok);background:var(--okbg)}
+.opt.correct .key{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .key{background:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default;transform:none}
+
+/* 判断题并排 */
+.opts.tf{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.opts.tf .opt{justify-content:center;align-items:center;font-size:15px;padding:16px 12px}
+.opts.tf .opt .key{font-size:16px}
+
+/* 填空 */
+.fill{margin-top:18px}
+.fill-input{
+  width:100%;font-family:inherit;font-size:15px;color:var(--ink);
+  background:#fafbff;border:1.5px solid #dfe3f2;border-radius:11px;
+  padding:13px 15px;outline:none;transition:border-color .16s ease,box-shadow .16s ease;
+}
+.fill-input::placeholder{color:#aab1c4}
+.fill-input:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(76,91,245,.12);background:#fff}
+.fill-input.correct{border-color:var(--ok);background:var(--okbg)}
+.fill-input.wrong{border-color:var(--bad);background:var(--badbg)}
+.fill-tip{display:block;font-size:12px;color:#9aa2b6;margin-top:8px}
+
+/* 反馈 */
+.fb{margin-top:18px;border-radius:14px;padding:16px 16px 14px;border:1px solid transparent}
+.fb.ok{background:var(--okbg);border-color:#c7eeda}
+.fb.bad{background:var(--badbg);border-color:#f6d3da}
+.fb-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.fb-icon{
+  width:26px;height:26px;border-radius:50%;display:inline-flex;
+  align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;
+}
+.fb.ok .fb-icon{background:var(--ok)}
+.fb.bad .fb-icon{background:var(--bad)}
+.fb-title{font-size:15px;font-weight:700}
+.fb-note{font-size:11.5px;color:#8b93a8;margin-left:auto;background:rgba(255,255,255,.6);border-radius:6px;padding:3px 8px}
+.fb.ok .fb-title{color:#0b7d50}
+.fb.bad .fb-title{color:#c02a44}
+.fb-rows{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.fb-row{font-size:13.5px;line-height:1.7;color:#3c4360}
+.fb-row .lab{color:#7b8398;margin-right:6px}
+.fb-row b{font-weight:700}
+.fb-exp{border-top:1px dashed rgba(0,0,0,.08);padding-top:11px}
+.fb-exp .et{font-size:12px;font-weight:700;color:#6b7391;letter-spacing:.5px;display:block;margin-bottom:5px}
+.fb-exp p{margin:0;font-size:13.5px;line-height:1.85;color:#2f3550}
+
+/* 底部按钮 */
+.actions{margin-top:18px}
+.btn-primary{
+  width:100%;border:0;cursor:pointer;font-family:inherit;
+  background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;
+  font-size:15.5px;font-weight:600;letter-spacing:.4px;padding:14px 20px;
+  border-radius:12px;box-shadow:0 8px 20px rgba(76,91,245,.24);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(76,91,245,.3)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-sec{
+  width:100%;margin-top:10px;border:1px solid var(--line);background:#fff;color:var(--sub);
+  font-family:inherit;font-size:13.5px;padding:11px;border-radius:11px;cursor:pointer;
+}
+.btn-sec:hover{color:var(--pri);border-color:#c9d0f8}
+.shake{animation:shake .32s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ===== 结果页 ===== */
+.result{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px 24px;box-shadow:var(--shadow);text-align:center}
+.score-num{
+  font-size:54px;font-weight:700;letter-spacing:-1px;line-height:1;
+  background:linear-gradient(120deg,#4c5bf5,#8b5cf6);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.score-den{font-size:15px;color:#98a0b3;margin-left:4px}
+.result h2{font-size:17px;margin:12px 0 6px;font-weight:600}
+.result .sub{font-size:13px;color:var(--sub);margin:0}
+.stat-row{display:flex;justify-content:center;gap:22px;margin:22px 0 6px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;gap:2px;min-width:64px}
+.stat .v{font-size:19px;font-weight:700;color:#232840}
+.stat .k{font-size:11.5px;color:#98a0b3}
+.type-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:20px 0 0;text-align:left}
+.ts{background:#f7f9ff;border:1px solid #eaedf9;border-radius:11px;padding:10px 11px}
+.ts .n{display:block;font-size:11.5px;color:#7b8398;margin-bottom:3px}
+.ts .v{display:block;font-size:14px;font-weight:700}
+@media(max-width:560px){.type-stats{grid-template-columns:repeat(2,1fr)}}
+
+.review{margin-top:26px;text-align:left}
+.review h3{font-size:14.5px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.review h3 i{width:4px;height:14px;border-radius:2px;background:var(--bad);display:inline-block}
+.rev-item{border:1px solid var(--line);border-radius:13px;padding:14px 15px;margin-bottom:11px;background:#fcfdff}
+.rev-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.rev-top .tag{font-size:11px;font-weight:700;color:#fff;background:#8f97b3;border-radius:5px;padding:3px 7px}
+.rev-q{font-size:13.5px;line-height:1.75;color:#232840;margin:0 0 9px}
+.rev-a{font-size:12.5px;line-height:1.8;color:#4a5170}
+.rev-a .bad{color:var(--bad);font-weight:600}
+.rev-a .ok{color:var(--ok);font-weight:600}
+.rev-exp{font-size:12.5px;line-height:1.8;color:#6b7391;margin-top:7px;padding-top:8px;border-top:1px dashed #e9ecf6}
+
+.foot-note{text-align:center;font-size:11.5px;color:#a8afc2;margin-top:26px;line-height:1.8}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="inner">
+    <div class="brand">
+      <span class="logo">存</span>
+      <div class="brand-txt">
+        <span class="t1">数据存储与容灾</span>
+        <span class="t2">期中客观题自测 · 电信学院 A 卷</span>
+      </div>
+    </div>
+    <button class="ghost-btn" id="homeBtn" style="display:none">重新开始</button>
+  </div>
+</header>
+
+<div class="wrap" id="view"></div>
+
+<script>
+/* ==========================================================
+   题库：单选 15 / 多选 5 / 判断 10 / 填空 10
+   ========================================================== */
+const RAW = [
+/* ---------- 一、单项选择（每题 2 分） ---------- */
+{
+  id:'s1', type:'single', no:'单选 1',
+  q:'在下列存储介质中，单位容量成本最低、适合数据长期离线归档，但只能顺序访问的是（　）。',
+  ops:['机械硬盘','光盘','磁带','U盘'], ans:[2],
+  exp:'磁带单位容量成本最低、适合数据的长期离线归档，但只能顺序访问；光盘可随机寻址，机械硬盘与 U 盘均为随机访问介质。'
+},
+{
+  id:'s2', type:'single', no:'单选 2',
+  q:'下列关于 NTFS 文件系统的说法中，不正确的是（　）。',
+  ops:['支持文件和文件夹级别的访问权限控制','采用日志机制，异常断电后可减少数据不一致','单个文件的最大容量为 4 GB','支持文件压缩和 EFS 加密'], ans:[2],
+  exp:'NTFS 支持权限控制、日志机制、文件压缩与 EFS 加密，单个文件容量上限远大于 4 GB；"单文件最大 4 GB"是 FAT32 的典型限制，因此 C 不正确。'
+},
+{
+  id:'s3', type:'single', no:'单选 3',
+  q:'Linux 的 LVM 中，存储空间由小到大的组织顺序是（　）。',
+  ops:['物理卷 PV → 卷组 VG → 逻辑卷 LV','逻辑卷 LV → 卷组 VG → 物理卷 PV','卷组 VG → 物理卷 PV → 逻辑卷 LV','物理卷 PV → 逻辑卷 LV → 卷组 VG'], ans:[0],
+  exp:'LVM 的层级由小到大为：物理卷 PV（磁盘或分区初始化而来）→ 卷组 VG（多个 PV 组合成一个存储池）→ 逻辑卷 LV（从 VG 中划分给上层使用，可动态扩容）。'
+},
+{
+  id:'s4', type:'single', no:'单选 4',
+  q:'Windows 动态卷中，将两块以上磁盘的未分配空间首尾相连组成一个卷，容量为各磁盘空间之和，但任一磁盘故障都会导致整个卷数据丢失的是（　）。',
+  ops:['简单卷','跨区卷','带区卷','镜像卷'], ans:[1],
+  exp:'跨区卷（Spanned Volume）把多块磁盘的未分配空间首尾相连，容量相加，但不具备冗余，任一成员磁盘故障整卷数据丢失。带区卷相当于 RAID 0，镜像卷相当于 RAID 1，简单卷只用单块磁盘。'
+},
+{
+  id:'s5', type:'single', no:'单选 5',
+  q:'关于 RAID 0，下列说法正确的是（　）。',
+  ops:['至少需要 3 块硬盘，容量利用率为 (n-1)/n','采用镜像方式保存两份数据，可靠性高','采用条带化方式并行读写，容量利用率为 100%，但无容错能力','允许任意一块硬盘故障而不丢失数据'], ans:[2],
+  exp:'RAID 0 采用条带化把数据分散到多块盘上并行读写，容量利用率 100%、性能最好，但没有任何冗余，任意一块盘故障数据即全部丢失。A 是 RAID 3/5 的特征，B 是 RAID 1。'
+},
+{
+  id:'s6', type:'single', no:'单选 6',
+  q:'RAID 3 中，奇偶校验信息存放在（　）。',
+  ops:['各数据盘的首扇区','一块专用的校验盘','RAID 控制卡缓存','主机内存'], ans:[1],
+  exp:'RAID 3 采用字节级条带化，并固定用一块专用校验盘集中存放全部奇偶校验信息，因此最少需要 3 块硬盘（至少 2 块数据盘 + 1 块校验盘）。'
+},
+{
+  id:'s7', type:'single', no:'单选 7',
+  q:'与软件 RAID 相比，硬件 RAID 的主要优势是（　）。',
+  ops:['不需要额外硬件，成本更低','由专用 RAID 控制卡完成运算，不占用主机 CPU，性能高且支持热插拔、电池保护','只能在 Linux 系统下使用','不需要安装任何驱动程序'], ans:[1],
+  exp:'硬件 RAID 由专用 RAID 控制卡承担校验运算，不占用主机 CPU，性能更好，并支持热插拔、电池保护（BBU）、在线重建等特性；缺点是成本高、需要驱动，且不限于某一种操作系统。'
+},
+{
+  id:'s8', type:'single', no:'单选 8',
+  q:'NAS 与 SAN 最本质的区别在于（　）。',
+  ops:['NAS 提供文件级共享，SAN 为服务器提供块级存储访问','NAS 只能使用光纤连接','SAN 不能实现存储集中管理','NAS 不支持 RAID 技术'], ans:[0],
+  exp:'NAS 通过 NFS、CIFS/SMB 等协议提供文件级共享；SAN 为服务器提供块级的存储访问（FC-SAN、iSCSI-SAN），服务器看到的是"裸磁盘"。这是两者最本质的区别。'
+},
+{
+  id:'s9', type:'single', no:'单选 9',
+  q:'下列协议中，不属于 NAS 常用文件共享协议的是（　）。',
+  ops:['NFS','CIFS/SMB','FTP','iSCSI'], ans:[3],
+  exp:'NAS 常用文件共享协议有 NFS（Linux/Unix）、CIFS/SMB（Windows）、FTP、HTTP 等；iSCSI 是把 SCSI 命令封装到 TCP/IP 上传输的块级协议，属于 IP-SAN，不属于 NAS 的文件共享协议。'
+},
+{
+  id:'s10', type:'single', no:'单选 10',
+  q:'关于 DAS 的说法，正确的是（　）。',
+  ops:['存储设备通过 SAS、SCSI 等接口直接连接服务器，提供块级访问','多台服务器可同时通过以太网共享同一文件','必须通过光纤通道交换机接入','支持跨广域网的块级访问'], ans:[0],
+  exp:'DAS（直接附加存储）通过 SAS、SCSI、FC 等接口把存储设备直接挂在服务器上，提供块级访问，不经过网络，因此不能被多台服务器共享同一文件，也不依赖交换机、不支持跨广域网访问。'
+},
+{
+  id:'s11', type:'single', no:'单选 11',
+  q:'FC-SAN 中，为服务器和存储设备提供端口连接与数据交换的核心设备是（　）。',
+  ops:['以太网集线器','光纤通道交换机','路由器','磁带库'], ans:[1],
+  exp:'FC-SAN 以光纤通道交换机（FC Switch）为核心，为服务器侧的 FC HBA 卡和存储设备提供端口连接与数据交换，可构建点对点、仲裁环、交换式三类拓扑中的交换式结构。'
+},
+{
+  id:'s12', type:'single', no:'单选 12',
+  q:'iSCSI 默认使用的 TCP 端口号是（　）。',
+  ops:['2049','3260','445','161'], ans:[1],
+  exp:'iSCSI 默认端口为 3260。2049 是 NFS，445 是 SMB，161 是 SNMP，考试中常作为干扰项出现。'
+},
+{
+  id:'s13', type:'single', no:'单选 13',
+  q:'系统可用性通常用（　）来度量。',
+  ops:['MTBF/(MTBF+MTTR)','MTTR/(MTBF+MTTR)','MTBF×MTTR','MTTR/MTBF'], ans:[0],
+  exp:'系统可用性 A = MTBF/(MTBF+MTTR)，即平均无故障时间占总时间（无故障时间 + 修复时间）的比例。MTBF 越大、MTTR 越小，可用性越高。'
+},
+{
+  id:'s14', type:'single', no:'单选 14',
+  q:'双机热备中，两台服务器各自运行不同的应用、同时互为对方的备份，这种模式称为（　）。',
+  ops:['主备方式','互备方式','双工方式','冷备方式'], ans:[1],
+  exp:'互备方式（互备/双活）：两台服务器各运行自己的应用，同时互为备份，一台故障时其业务由另一台接管。主备方式是一台工作、一台待命；双工方式是两台运行同一应用；冷备不属于热备。'
+},
+{
+  id:'s15', type:'single', no:'单选 15',
+  q:'多台服务器组成一个整体对外提供服务，当某一节点故障时，其业务由其他节点自动接管，这种群集属于（　）。',
+  ops:['高性能计算群集','负载均衡群集','高可用性群集','存储群集'], ans:[2],
+  exp:'高可用性群集（HA Cluster）通过故障检测与故障转移，让业务在其他节点自动接管，屏蔽单点故障、保证业务连续性；负载均衡群集侧重把请求分摊到多节点；高性能计算群集用于并行运算。'
+},
+
+/* ---------- 二、多项选择（每题 2 分） ---------- */
+{
+  id:'m1', type:'multi', no:'多选 1',
+  q:'下列属于硬盘常用接口的有（　）。',
+  ops:['SATA','SAS','FC','IDE'], ans:[0,1,2,3],
+  exp:'SATA、SAS 是目前主流的串行接口，IDE（并行 ATA）是早期接口，FC（光纤通道）用于高端企业级硬盘，四者都属于硬盘接口。'
+},
+{
+  id:'m2', type:'multi', no:'多选 2',
+  q:'关于 RAID 3 的特点，正确的有（　）。',
+  ops:['采用字节级条带化，将数据分散存放在多块数据盘上','使用一块专用校验盘集中存放奇偶校验信息','适合视频编辑、监控录像等大块连续数据的读写','大量随机小写时性能优于 RAID 1'], ans:[0,1,2],
+  exp:'RAID 3 采用字节级条带 + 一块专用校验盘，适合视频编辑、监控录像等大块连续读写；由于每次写都要更新同一块校验盘，随机小写性能差，反而低于 RAID 1/RAID 5，故 D 错误。'
+},
+{
+  id:'m3', type:'multi', no:'多选 3',
+  q:'关于 NAS 的特点，正确的有（　）。',
+  ops:['为客户端提供文件级数据共享','基于标准以太网和 TCP/IP 网络传输','通过 NFS、CIFS/SMB 等协议实现跨平台文件共享','具有独立的操作系统和文件系统，可自行管理存储空间'], ans:[0,1,2,3],
+  exp:'NAS 四项特点全部正确：提供文件级共享、基于以太网 TCP/IP 传输、通过 NFS/CIFS/SMB 跨平台共享文件、自带独立操作系统与文件系统，可自行管理存储空间。'
+},
+{
+  id:'m4', type:'multi', no:'多选 4',
+  q:'SAN 的组成通常包括（　）。',
+  ops:['安装 FC HBA 卡的服务器','光纤通道交换机','磁盘阵列等存储设备','光纤通道线缆及连接器件'], ans:[0,1,2,3],
+  exp:'SAN 由四部分构成：安装 FC HBA 卡的服务器（主机侧）、光纤通道交换机（网络侧）、磁盘阵列等存储设备（存储侧），以及光纤线缆、光模块等连接器件。'
+},
+{
+  id:'m5', type:'multi', no:'多选 5',
+  q:'双机热备的常见工作模式有（　）。',
+  ops:['主备方式','互备方式','双工方式','脱机备份方式'], ans:[0,1,2],
+  exp:'双机热备的常见工作模式为主备方式、互备方式（双活）、双工方式；脱机备份（冷备）设备平时不运行、故障后才启用，不属于热备的工作模式。'
+},
+
+/* ---------- 三、判断题（每题 1 分） ---------- */
+{
+  id:'t1', type:'tf', no:'判断 1', tf:false,
+  q:'磁带属于随机访问存储介质，可以像硬盘一样任意定位并读写任意数据块。',
+  exp:'磁带是顺序访问介质，必须按顺序查找和读写，适合离线归档与备份；可随机定位访问的是磁盘、光盘、U 盘等介质。'
+},
+{
+  id:'t2', type:'tf', no:'判断 2', tf:true,
+  q:'FAT32 文件系统单个文件的最大容量为 4 GB。',
+  exp:'FAT32 单个文件最大 4 GB，这是它最典型的限制，超过 4 GB 的文件需要改用 NTFS 或 exFAT。'
+},
+{
+  id:'t3', type:'tf', no:'判断 3', tf:true,
+  q:'LVM 的逻辑卷可以在不重新分区的情况下动态扩展容量。',
+  exp:'LVM 的逻辑卷从卷组中划分，卷组还有空闲空间时可直接在线扩容（如 lvextend 后再扩展文件系统），无需重新分区，这是 LVM 的核心优势。'
+},
+{
+  id:'t4', type:'tf', no:'判断 4', tf:false,
+  q:'RAID 0 通过条带化提高了读写性能，同时具备数据冗余能力。',
+  exp:'RAID 0 只有条带化，没有镜像也没有校验，不具备任何冗余能力；一块盘故障就会条带断裂、全部数据丢失。'
+},
+{
+  id:'t5', type:'tf', no:'判断 5', tf:false,
+  q:'RAID 1 的写性能高于 RAID 0，因为数据同时写入两块硬盘。',
+  exp:'RAID 1 每次写都要同时写两份副本，写性能低于 RAID 0；"同时写两块盘"恰恰是写性能下降的原因。RAID 1 的优点是可靠性高，并且可以并发读。'
+},
+{
+  id:'t6', type:'tf', no:'判断 6', tf:true,
+  q:'软件 RAID 由操作系统实现，运行时会占用主机 CPU 资源。',
+  exp:'软件 RAID 由操作系统（如 Linux mdadm、Windows 动态卷）实现，校验运算由主机 CPU 承担，会占用 CPU 与内存，性能和功能都不如硬件 RAID。'
+},
+{
+  id:'t7', type:'tf', no:'判断 7', tf:true,
+  q:'NAS 客户端访问的是 NAS 服务器上的共享文件，而不是裸磁盘块。',
+  exp:'NAS 提供文件级访问，客户端看到的是服务器共享出来的文件与目录；裸磁盘块访问属于 DAS、SAN 的块级存储方式。'
+},
+{
+  id:'t8', type:'tf', no:'判断 8', tf:true,
+  q:'iSCSI 技术将 SCSI 命令封装在 TCP/IP 协议中，通过 IP 网络传输。',
+  exp:'iSCSI 把 SCSI 命令与数据封装进 TCP/IP 报文，通过普通 IP 网络传输，默认端口 3260，能用低成本以太网构建块级存储网络。'
+},
+{
+  id:'t9', type:'tf', no:'判断 9', tf:false,
+  q:'FC-SAN 的交换式结构不需要光纤通道交换机，设备之间直接互联即可。',
+  exp:'交换式 FC-SAN 必须经光纤通道交换机连接服务器与存储，才能实现多设备互联与端口交换；"设备直连"对应的是点对点拓扑，不是交换式结构。'
+},
+{
+  id:'t10', type:'tf', no:'判断 10', tf:true,
+  q:'双机热备系统依靠心跳检测对方节点的运行状态，故障时把业务切换到另一节点。',
+  exp:'双机热备通过心跳（heartbeat，串口/网口/专用链路）实时监测对端状态，一旦发现故障就执行切换（failover），把业务和资源转移到另一节点。'
+},
+
+/* ---------- 四、填空题（每题 1 分） ---------- */
+{
+  id:'f1', type:'fill', no:'填空 1',
+  q:'RAID 的中文名称是 ________。',
+  accepted:['独立磁盘冗余阵列','独立冗余磁盘阵列','廉价磁盘冗余阵列','廉价冗余磁盘阵列','磁盘阵列'],
+  exp:'RAID 全称 Redundant Array of Independent Disks，中文为"独立磁盘冗余阵列"，早期也称"廉价磁盘冗余阵列"，简称磁盘阵列。'
+},
+{
+  id:'f2', type:'fill', no:'填空 2',
+  q:'RAID 0 采用 ________ 技术，将数据分散到多块硬盘上并行读写。',
+  accepted:['条带化','条带','条带化技术','分条','striping'],
+  exp:'RAID 0 采用条带化（Striping）技术，把数据按块切分后分散写到各盘，实现并行读写、提升吞吐量。'
+},
+{
+  id:'f3', type:'fill', no:'填空 3',
+  q:'RAID 0 不具备 ________ 能力，任意一块硬盘故障都会导致数据全部丢失。',
+  accepted:['冗余','容错','数据冗余','冗余容错','容错冗余','冗余能力'],
+  exp:'RAID 0 无冗余、无容错，任一硬盘故障即条带断裂，全部数据丢失且无法恢复。'
+},
+{
+  id:'f4', type:'fill', no:'填空 4',
+  q:'RAID 3 使用一块 ________ 盘集中存放奇偶校验信息。',
+  accepted:['专用校验','校验','奇偶校验','校验盘','专用校验盘','专用奇偶校验'],
+  exp:'RAID 3 固定使用一块专用校验盘集中存放异或运算得到的奇偶校验信息，其余盘存放数据，因此最少需要 3 块盘。'
+},
+{
+  id:'f5', type:'fill', no:'填空 5',
+  q:'NAS 常用文件共享协议中，面向 Windows 客户端的是 ________。',
+  accepted:['CIFS','SMB','CIFS/SMB','SMB/CIFS','CIFSSMB','SMB协议'],
+  exp:'CIFS/SMB 是 Windows 的文件共享协议；NFS 面向 Linux/Unix，FTP 用于通用文件传输。'
+},
+{
+  id:'f6', type:'fill', no:'填空 6',
+  q:'iSCSI 默认使用的端口号是 ________。',
+  accepted:['3260','tcp3260'],
+  exp:'iSCSI 默认使用 TCP 3260 端口，对比记忆：NFS 2049、SMB 445、SNMP 161。'
+},
+{
+  id:'f7', type:'fill', no:'填空 7',
+  q:'SAN 的三种典型拓扑结构是点到点结构、________ 和交换式结构。',
+  accepted:['仲裁环','仲裁环结构','光纤通道仲裁环','FC-AL','fibrechannelarbitratedloop'],
+  exp:'FC 的三种拓扑为：点对点（两台设备直连）、仲裁环（FC-AL，多设备共享一个环）、交换式（经光纤通道交换机互联，最常用）。'
+},
+{
+  id:'f8', type:'fill', no:'填空 8',
+  q:'LVM 中，多个物理卷可以组成一个 ________，再从中划分逻辑卷。',
+  accepted:['卷组','VG','卷组VG','volumegroup','vg卷组'],
+  exp:'LVM 三层结构：物理卷 PV → 卷组 VG（多个 PV 组成的存储池）→ 逻辑卷 LV（从 VG 中划分给文件系统使用）。'
+},
+{
+  id:'f9', type:'fill', no:'填空 9',
+  q:'双机热备系统通过 ________ 机制实时监测对方节点的工作状态。',
+  accepted:['心跳','心跳机制','心跳检测','heartbeat','心跳线'],
+  exp:'心跳（Heartbeat）是双机热备的核心机制，通过串口、网口或专用链路定时互发探测信号，判断对端是否存活，并据此触发切换。'
+},
+{
+  id:'f10', type:'fill', no:'填空 10',
+  q:'系统可用性 A ＝ MTBF/(MTBF＋________)。',
+  accepted:['MTTR','平均修复时间','平均维修时间','修复时间'],
+  exp:'可用性 A = MTBF/(MTBF + MTTR)。MTBF 为平均无故障时间，MTTR 为平均修复时间；提高 MTBF 或缩短 MTTR 都能提升可用性。'
+}
+];
+
+/* ==========================================================
+   状态与工具
+   ========================================================== */
+const LETTERS = 'ABCDEFGH';
+const POINTS = {single:2, multi:2, tf:1, fill:1};
+const TYPE_LABEL = {single:'单项选择', multi:'多项选择', tf:'判断题', fill:'填空题'};
+
+const state = {
+  phase:'start',
+  deck:[],
+  i:0,
+  checked:false,
+  sel:null,
+  multi:[],
+  tv:null,
+  fill:'',
+  last:null,
+  records:[],
+  startAt:0
+};
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    const t=a[i];a[i]=a[j];a[j]=t;
+  }
+  return a;
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function norm(s){
+  return String(s||'')
+    .trim().toLowerCase()
+    .replace(/[\s\u3000]/g,'')
+    .replace(/[（）()【】\[\]「」“”"'’‘《》]/g,'')
+    .replace(/[，,。.；;、:：]/g,'')
+    .replace(/的|是/g,'');
+}
+function fillMatch(q,input){
+  const n = norm(input);
+  if(!n) return false;
+  return q.accepted.some(a=>{
+    const m = norm(a);
+    if(!m) return false;
+    if(n===m) return true;
+    if(m.length>=2 && n.indexOf(m)>=0) return true;
+    if(n.length>=2 && m.indexOf(n)>=0) return true;
+    return false;
+  });
+}
+
+/* 组卷：题目乱序 + 选项乱序 */
+function buildDeck(){
+  const deck = RAW.map(src=>{
+    const q = Object.assign({}, src);
+    if(src.type==='single' || src.type==='multi'){
+      const order = src.ops.map((t,i)=>({t:t, ok:src.ans.indexOf(i)>=0}));
+      shuffle(order);
+      q.opts = order;
+      q.correct = order.map((o,i)=>o.ok?i:-1).filter(i=>i>=0);
+      q.opOrder = order.map(o=>o.t);
+    }
+    if(src.type==='tf'){
+      q.tfOrder = Math.random()<0.5 ? [true,false] : [false,true];
+    }
+    return q;
+  });
+  return shuffle(deck);
+}
+
+function cur(){ return state.deck[state.i]; }
+
+function answerText(q){
+  if(q.type==='single') return LETTERS[q.correct[0]] + '. ' + q.opts[q.correct[0]].t;
+  if(q.type==='multi'){
+    return q.correct.map(i=>LETTERS[i]).join('') + '. ' + q.correct.map(i=>q.opts[i].t).join('；');
+  }
+  if(q.type==='tf') return q.tf ? '√ 正确' : '× 错误';
+  if(q.type==='fill') return q.accepted[0];
+  return '';
+}
+
+function userText(q){
+  if(q.type==='single'){
+    if(state.sel===null) return '未作答';
+    return LETTERS[state.sel] + '. ' + q.opts[state.sel].t;
+  }
+  if(q.type==='multi'){
+    if(!state.multi.length) return '未作答';
+    return state.multi.slice().sort((a,b)=>a-b).map(i=>LETTERS[i]).join('') + '. ' +
+           state.multi.slice().sort((a,b)=>a-b).map(i=>q.opts[i].t).join('；');
+  }
+  if(q.type==='tf'){
+    if(state.tv===null) return '未作答';
+    return state.tv ? '√ 正确' : '× 错误';
+  }
+  return state.fill.trim() || '未作答';
+}
+
+function isAnswered(q){
+  if(q.type==='single') return state.sel!==null;
+  if(q.type==='multi') return state.multi.length>0;
+  if(q.type==='tf') return state.tv!==null;
+  return state.fill.trim().length>0;
+}
+
+function judge(q){
+  if(q.type==='single') return state.sel!==null && q.opts[state.sel].ok;
+  if(q.type==='multi'){
+    if(!state.multi.length) return false;
+    const a = state.multi.slice().sort((x,y)=>x-y).join(',');
+    const b = q.correct.slice().sort((x,y)=>x-y).join(',');
+    return a===b;
+  }
+  if(q.type==='tf') return state.tv===q.tf;
+  return fillMatch(q, state.fill);
+}
+
+function earned(){
+  return state.records.reduce((s,r)=> s + (r.ok ? POINTS[r.q.type] : 0), 0);
+}
+
+/* ==========================================================
+   视图
+   ========================================================== */
+const view = document.getElementById('view');
+const homeBtn = document.getElementById('homeBtn');
+
+function startView(){
+  return `
+  <section class="hero">
+    <span class="eyebrow">2026—2027 学年第一学期 · A 卷客观题</span>
+    <h1>期中自测 · 逐题核对</h1>
+    <p class="lead">覆盖第 1～5 章：存储介质与文件系统、RAID、DAS/NAS/SAN、高可用与双机热备。共 40 道客观题，答一题核对一题，每题附解析。</p>
+    <div class="chips">
+      <span class="chip">单项选择 <b>15</b> 题</span>
+      <span class="chip">多项选择 <b>5</b> 题</span>
+      <span class="chip">判断 <b>10</b> 题</span>
+      <span class="chip">填空 <b>10</b> 题</span>
+      <span class="chip">客观题满分 <b>60</b> 分</span>
+    </div>
+    <button class="start-btn" id="startBtn">开始答题 →</button>
+    <div class="rules">
+      <div class="rule"><span class="n">1</span><span class="rt">顺序全随机</span><span class="rd">40 题打乱顺序，单选题选项也随机排列，每次开始都不一样。</span></div>
+      <div class="rule"><span class="n">2</span><span class="rt">一题一核对</span><span class="rd">选好一题就提交，立刻给出对错与正确答案，不能跳过。</span></div>
+      <div class="rule"><span class="n">3</span><span class="rt">每题有解析</span><span class="rd">核对后展示考点解析，交卷后回顾全部错题。</span></div>
+    </div>
+    <p class="foot-note">多选题全部选对才得分，少选、多选、错选均不得分。</p>
+  </section>`;
+}
+
+function quizView(){
+  const q = cur();
+  const len = state.deck.length;
+  const pos = state.i + 1;
+  const pct = Math.round(((state.i + (state.checked?1:0)) / len) * 100);
+  const multiHint = q.type==='multi' ? '<p class="qhint">本题有多个正确答案，全部选对才得分。</p>' : '';
+
+  let body = '';
+  if(q.type==='single' || q.type==='multi'){
+    body = '<div class="opts">' + q.opts.map((o,i)=>{
+      let cls = 'opt';
+      if(state.checked){
+        if(o.ok) cls += ' correct';
+        else if(isSelIndex(i)) cls += ' wrong';
+        else cls += ' dim';
+      }else if(isSelIndex(i)){ cls += ' active'; }
+      const mark = state.checked && o.ok ? '<span class="mark">✓</span>'
+                 : (state.checked && isSelIndex(i) && !o.ok ? '<span class="mark bad">✕</span>' : '');
+      return `<button class="${cls}" data-i="${i}" ${state.checked?'disabled':''}>
+                <span class="key">${LETTERS[i]}</span><span class="txt">${esc(o.t)}</span>${mark}
+              </button>`;
+    }).join('') + '</div>';
+  } else if(q.type==='tf'){
+    body = '<div class="opts tf">' + q.tfOrder.map(v=>{
+      let cls = 'opt';
+      if(state.checked){
+        if(v===q.tf) cls += ' correct';
+        else if(v===state.tv) cls += ' wrong';
+        else cls += ' dim';
+      }else if(v===state.tv){ cls += ' active'; }
+      return `<button class="${cls}" data-v="${v}" ${state.checked?'disabled':''}>
+                <span class="key">${v?'√':'×'}</span><span class="txt">${v?'正确':'错误'}</span>
+              </button>`;
+    }).join('') + '</div>';
+  } else {
+    let icls = 'fill-input';
+    if(state.checked) icls += (state.last && state.last.ok) ? ' correct' : ' wrong';
+    body = `<div class="fill">
+              <input id="fillInput" class="${icls}" value="${esc(state.fill)}" placeholder="在此填写横线处内容" autocomplete="off" autocapitalize="off" spellcheck="false" ${state.checked?'disabled':''}>
+              <span class="fill-tip">中文或英文缩写均可，系统会自动忽略空格与标点。</span>
+            </div>`;
+  }
+
+  let fb = '';
+  let action = '';
+  if(state.checked && state.last){
+    const r = state.last;
+    fb = `<div class="fb ${r.ok?'ok':'bad'}">
+            <div class="fb-head">
+              <span class="fb-icon">${r.ok?'✓':'✕'}</span>
+              <span class="fb-title">${r.ok?'回答正确 ＋'+POINTS[q.type]+' 分':'回答错误'}</span>
+              ${r.note?'<span class="fb-note">'+r.note+'</span>':''}
+            </div>
+            <div class="fb-rows">
+              <div class="fb-row"><span class="lab">正确答案</span><b>${esc(answerText(q))}</b></div>
+              <div class="fb-row"><span class="lab">你的答案</span><b>${esc(r.user)}</b></div>
+            </div>
+            <div class="fb-exp"><span class="et">解析</span><p>${esc(q.exp)}</p></div>
+          </div>`;
+    action = `<button class="btn-primary" id="nextBtn">${state.i===len-1?'查看本次成绩':'下一题 →'}</button>`;
+  } else {
+    action = `<button class="btn-primary" id="submitBtn" ${isAnswered(q)?'':'disabled'}>核对答案</button>
+              <button class="btn-sec" id="endBtn">提前交卷</button>`;
+  }
+
+  return `
+  <div class="prog">
+    <div class="prog-meta">
+      <div class="left"><span>进度 ${pos} / ${len}</span><span>·</span><span>已得 ${earned()} 分</span></div>
+      <span>${pct}%</span>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+  </div>
+  <article class="card" id="card">
+    <div class="qhead">
+      <span class="qtype ${q.type}">${TYPE_LABEL[q.type]}</span>
+      <span class="qno">${q.no}</span>
+    </div>
+    <p class="qtext">${esc(q.q)}</p>
+    ${multiHint}
+    ${body}
+    ${fb}
+  </article>
+  <div class="actions">${action}</div>`;
+}
+
+function isSelIndex(i){
+  const q = cur();
+  if(q.type==='single') return state.sel===i;
+  if(q.type==='multi') return state.multi.indexOf(i)>=0;
+  return false;
+}
+
+function resultView(){
+  const total = state.deck.length;
+  const right = state.records.filter(r=>r.ok).length;
+  const score = earned();
+  const full = state.deck.reduce((s,q)=>s+POINTS[q.type],0);
+  const rate = total ? Math.round((right/total)*100) : 0;
+  const secs = Math.max(0, Math.round((Date.now()-state.startAt)/1000));
+  const mm = String(Math.floor(secs/60)).padStart(2,'0');
+  const ss = String(secs%60).padStart(2,'0');
+
+  const types = ['single','multi','tf','fill'].map(t=>{
+    const rs = state.records.filter(r=>r.q.type===t);
+    const ok = rs.filter(r=>r.ok).length;
+    return `<div class="ts"><span class="n">${TYPE_LABEL[t]}</span><span class="v">${ok} / ${rs.length}</span></div>`;
+  }).join('');
+
+  const wrong = state.records.filter(r=>!r.ok);
+  const reviewHTML = wrong.length ? `
+    <div class="review">
+      <h3><i></i>错题回顾（${wrong.length} 题）</h3>
+      ${wrong.map(r=>`
+        <div class="rev-item">
+          <div class="rev-top">
+            <span class="tag">${TYPE_LABEL[r.q.type]}</span>
+            <span class="qno">${r.q.no}</span>
+          </div>
+          <p class="rev-q">${esc(r.q.q)}</p>
+          <div class="rev-a">
+            <span>你的答案：<span class="bad">${esc(r.user)}</span></span><br>
+            <span>正确答案：<span class="ok">${esc(r.correct)}</span></span>
+          </div>
+          <div class="rev-exp">${esc(r.q.exp)}</div>
+        </div>`).join('')}
+    </div>` : `
+    <div class="review">
+      <h3><i style="background:#0f9b63"></i>全部答对</h3>
+      <p class="rev-exp" style="border:0;margin:0">40 道客观题全部正确，RAID 级别、存储架构协议与高可用概念都已掌握。</p>
+    </div>`;
+
+  let comment = '基础还需再过一遍，建议重点复盘 RAID 容量计算与存储架构区别。';
+  if(rate>=90) comment = '掌握得很扎实，考点细节基本没有漏洞。';
+  else if(rate>=75) comment = '整体不错，个别易混点（NAS/SAN、RAID 级别）再巩固一下。';
+  else if(rate>=60) comment = '及格水平，建议按错题解析逐条回看教材对应章节。';
+
+  return `
+  <section class="result">
+    <div><span class="score-num">${score}</span><span class="score-den">/ ${full} 分</span></div>
+    <h2>本次答题完成</h2>
+    <p class="sub">${comment}</p>
+    <div class="stat-row">
+      <div class="stat"><span class="v">${right}/${total}</span><span class="k">答对题数</span></div>
+      <div class="stat"><span class="v">${rate}%</span><span class="k">正确率</span></div>
+      <div class="stat"><span class="v">${mm}:${ss}</span><span class="k">用时</span></div>
+    </div>
+    <div class="type-stats">${types}</div>
+    ${reviewHTML}
+    <div class="actions">
+      <button class="btn-primary" id="againBtn">再练一次（重新随机）</button>
+    </div>
+    <p class="foot-note">题目顺序、选项顺序每次开始都会重新打乱。</p>
+  </section>`;
+}
+
+function render(){
+  if(state.phase==='start'){ view.innerHTML = startView(); homeBtn.style.display='none'; }
+  else if(state.phase==='quiz'){ view.innerHTML = quizView(); homeBtn.style.display=''; }
+  else { view.innerHTML = resultView(); homeBtn.style.display=''; }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ==========================================================
+   流程
+   ========================================================== */
+function resetAnswer(){
+  state.checked = false;
+  state.sel = null;
+  state.multi = [];
+  state.tv = null;
+  state.fill = '';
+  state.last = null;
+}
+
+function startQuiz(){
+  state.deck = buildDeck();
+  state.i = 0;
+  state.records = [];
+  state.startAt = Date.now();
+  state.phase = 'quiz';
+  resetAnswer();
+  render();
+}
+
+function submit(){
+  const q = cur();
+  if(!isAnswered(q)){
+    const card = document.getElementById('card');
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+    return;
+  }
+  if(state.checked) return;
+  const ok = judge(q);
+  const uTxt = userText(q);
+  let note = '';
+  if(q.type==='multi' && !ok){
+    const hasWrong = state.multi.some(i=>!q.opts[i].ok);
+    note = hasWrong ? '有错选项，不得分' : '少选了正确选项，不得分';
+  }
+  state.last = {ok:ok, user:uTxt, note:note};
+  state.checked = true;
+  state.records.push({
+    q:q, ok:ok, user:uTxt, correct:answerText(q)
+  });
+  render();
+}
+
+function next(){
+  if(state.i < state.deck.length-1){
+    state.i++;
+    resetAnswer();
+    render();
+  }else{
+    state.phase = 'result';
+    render();
+  }
+}
+
+function endEarly(){
+  // 未作答的题按未作答计入记录，便于统计
+  state.phase = 'result';
+  render();
+}
+
+/* ==========================================================
+   交互
+   ========================================================== */
+view.addEventListener('click', function(e){
+  const t = e.target.closest('button, .opt');
+  if(!t) return;
+
+  if(t.id==='startBtn' || t.id==='againBtn'){ startQuiz(); return; }
+  if(t.id==='submitBtn'){ submit(); return; }
+  if(t.id==='nextBtn'){ next(); return; }
+  if(t.id==='endBtn'){
+    if(confirm('还有 ' + (state.deck.length - state.records.length) + ' 题未作答，确定交卷？')) endEarly();
+    return;
+  }
+
+  if(t.classList.contains('opt') && !state.checked){
+    const q = cur();
+    if(t.dataset.i !== undefined){
+      const idx = parseInt(t.dataset.i,10);
+      if(q.type==='single'){ state.sel = idx; }
+      else {
+        const p = state.multi.indexOf(idx);
+        if(p>=0) state.multi.splice(p,1); else state.multi.push(idx);
+      }
+    }else if(t.dataset.v !== undefined){
+      state.tv = (t.dataset.v === 'true');
+    }
+    render();
+  }
+});
+
+view.addEventListener('input', function(e){
+  if(e.target.id==='fillInput'){
+    state.fill = e.target.value;
+    const btn = document.getElementById('submitBtn');
+    if(btn) btn.disabled = !state.fill.trim();
+  }
+});
+
+homeBtn.addEventListener('click', function(){
+  state.phase = 'start';
+  render();
+});
+
+document.addEventListener('keydown', function(e){
+  if(state.phase!=='quiz' || e.key!=='Enter') return;
+  const inFill = document.activeElement && document.activeElement.id==='fillInput';
+  if(inFill) e.preventDefault();
+  if(state.checked) next();
+  else submit();
+});
+
+render();
+</script>
+</body>
+</html>
